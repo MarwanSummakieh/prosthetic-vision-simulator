@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spvsim"
+version = "0.1.0"
+description = "Simulated prosthetic vision: real-time depth-to-phosphene pipeline (thesis simulation track)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "opencv-python>=4.8",
+]
+
+[project.optional-dependencies]
+nyu = ["h5py>=3.10"]
+train = ["torch>=2.6"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+spvsim = "spvsim.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
