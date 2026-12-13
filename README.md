@@ -1,4 +1,7 @@
-# Real-Time Video Feed Subsampling — Simulated Prosthetic Vision
+# Simulated Prosthetic Vision (`spvsim`)
+
+A real-time simulator that turns depth video into phosphene patterns, to test
+whether highlighting walkable space helps people navigate with a visual prosthesis.
 
 Playground for the master's thesis *Real-Time Depth-Based Walkable-Space
 Encoding for Simulated Prosthetic Vision in Indoor Navigation*
@@ -30,6 +33,11 @@ The two encoders are the experimental conditions of the thesis:
 
 Both conditions share one simulated implant (same electrode layout, dropout,
 brightness quantization), so percept differences come from the encoding only.
+
+## Tech stack
+
+Python 3.10+, NumPy, OpenCV (viewer and rendering), optional PyTorch for the
+learned detector, optional h5py for NYU Depth V2, pytest.
 
 ## Quickstart
 
@@ -72,6 +80,14 @@ python -m spvsim.evaluate                      # IoU + latency vs rule baseline
 spvsim --detector learned                      # run the viewer on the model
 ```
 
+A trained checkpoint is committed at `models/tinyseg_synth.pt`, so
+`spvsim --detector learned` works without retraining (it still needs the
+`train` extra for PyTorch). Results on 240 synthetic validation frames are in
+[reports/phase3_synth_eval.md](reports/phase3_synth_eval.md): mIoU 0.952 for
+TinySegNet against 0.632 for the rule-based detector, at 11.3 ms vs 2.1 ms per
+frame. The report notes that part of that gap comes from the model being trained
+on the same label protocol, and that NYU real-data evaluation is the fairer test.
+
 ### NYU Depth V2
 
 Download `nyu_depth_v2_labeled.mat` (~2.8 GB) from the
@@ -101,6 +117,8 @@ src/spvsim/
   latency.py     per-stage timers + CSV logging
   app.py         CLI, viewer, headless runner
 tests/           unit + end-to-end tests
+models/          trained TinySegNet checkpoint
+reports/         Phase 3 evaluation results
 ```
 
 ## Design notes
@@ -114,7 +132,9 @@ tests/           unit + end-to-end tests
 - Latency is logged per stage (`--log-csv`) because the real-time budget is a
   research question, not just an implementation detail.
 
-## Roadmap (proposal phases)
+## Status (proposal phases)
+
+Work in progress for a master's thesis. Progress against the phases in the proposal:
 
 - [x] Phase 2 — prototype: sources, raw + simplified renderers, latency logging
 - [ ] Phase 2 — live RGB-D sensor source (RealSense/OAK-D) once hardware is chosen
